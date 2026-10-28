@@ -12,6 +12,7 @@ import amenityIcon from '../components/amenityIcon';
 import PageHero from '../components/PageHero';
 import RoomCard from '../components/RoomCard';
 import FoodMenu from '../components/FoodMenu';
+import MealPlans from '../components/MealPlans';
 import CustomBlocks from '../components/CustomBlocks';
 import Reveal from '../components/Reveal';
 
@@ -36,6 +37,7 @@ export default function Stay() {
   const [couponBusy, setCouponBusy] = useState(false);
   const [menu, setMenu] = useState([]);
   const [cart, setCart] = useState({});                 // { foodId: qty }
+  const [mealKey, setMealKey] = useState('');            // chosen meal plan key ('' = none)
   const autoApplied = useRef(false);
   const [requests, setRequests] = useState('');
   const [busy, setBusy] = useState(false);
@@ -76,9 +78,14 @@ export default function Stay() {
   const foodCount = foodLines.reduce((t, l) => t + l.qty, 0);
   const setQty = (id, n) => setCart((c) => { const next = { ...c }; if (n <= 0) delete next[id]; else next[id] = n; return next; });
 
-  // Same formula as the server: tax is charged on (room charges - discount + food)
+  // Meal plan: price per guest per day (days = nights), same as the server
+  const guestCount = adults + children;
+  const mealOpt = (hotel?.mealPlan?.enabled !== false ? hotel?.mealPlan?.options : [])?.find((o) => o.key === mealKey);
+  const mealTotal = mealOpt ? mealOpt.price * guestCount * nights : 0;
+
+  // Same formula as the server: tax is charged on (room charges - discount + food + meal plan)
   const discount = coupon ? Math.min(coupon.discount || 0, subtotal) : 0;
-  const taxable = Math.max(0, subtotal - discount) + foodTotal;
+  const taxable = Math.max(0, subtotal - discount) + foodTotal + mealTotal;
   const taxes = Math.round(taxable * (settings.taxPercent / 100));
   const grandTotal = taxable + taxes;
 
@@ -125,10 +132,11 @@ export default function Stay() {
       const food = foodLines.map((l) => ({ item: l._id, qty: l.qty }));
       const { data } = await api.post('/bookings', {
         room: room._id, checkIn, checkOut, adults, children, guest,
-        coupon: (coupon?.code || offerCode).trim(), food, specialRequests: requests.trim(),
+        coupon: (coupon?.code || offerCode).trim(), food, mealPlan: mealKey, specialRequests: requests.trim(),
       });
       setDone(data);
       setCart({});
+      setMealKey('');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
       setFormError(errMsg(err));
@@ -177,6 +185,7 @@ export default function Stay() {
             ['Check-out', `${fmtDate(done.checkOut)} (${done.nights} ${done.nights === 1 ? 'night' : 'nights'})`],
             ['Room charges', inr(done.subtotal)],
             done.discount > 0 && [`Coupon ${done.couponCode} (${done.discountPercent}% off)`, `− ${inr(done.discount)}`],
+            done.mealPlan && [`Meal plan: ${done.mealPlan.name} (${done.mealPlan.guests} × ${done.mealPlan.days} ${done.mealPlan.days === 1 ? 'day' : 'days'} × ${inr(done.mealPlan.pricePerPerson)})`, inr(done.mealPlan.total)],
             ...(done.food || []).map((l) => [`${l.name} × ${l.qty}`, inr(l.total)]),
             ['Taxes', inr(done.taxes)],
           ].filter(Boolean).map(([k, v]) => (
@@ -251,6 +260,17 @@ export default function Stay() {
             )}
           </div>
 
+          {hotel.mealPlan?.enabled !== false && (hotel.mealPlan?.options || []).length > 0 && (
+            <div id="meal-plan" className="scroll-mt-28">
+              <Reveal>
+                <p className="eyebrow">Meal plans</p>
+                <h2 className="mb-2 mt-3 text-4xl md:text-5xl">Add a meal plan</h2>
+                <p className="mb-8 max-w-2xl text-ink/78">Pick one of two daily plans for every guest and every day of your stay. It is added to your booking and shown on your invoice.</p>
+              </Reveal>
+              <MealPlans plan={hotel.mealPlan} value={mealKey} onChange={setMealKey} guests={guestCount} nights={nights} />
+            </div>
+          )}
+
           <div id="menu" className="scroll-mt-28">
             <Reveal>
               <p className="eyebrow">Food menu</p>
@@ -315,6 +335,15 @@ export default function Stay() {
               <label className="block"><span className="lbl">Full name</span><input className="inp" value={guest.name} onChange={(e) => setGuest({ ...guest, name: e.target.value })} required /></label>
               <label className="block"><span className="lbl">Email</span><input className="inp" type="email" value={guest.email} onChange={(e) => setGuest({ ...guest, email: e.target.value })} required /></label>
               <label className="block"><span className="lbl">Phone</span><input className="inp" type="tel" value={guest.phone} onChange={(e) => setGuest({ ...guest, phone: e.target.value })} required /></label>
+              {hotel.mealPlan?.enabled !== false && (hotel.mealPlan?.options || []).length > 0 && (
+                <label className="block"><span className="lbl">Meal plan (optional)</span>
+                  <select className="inp" value={mealKey} onChange={(e) => setMealKey(e.target.value)}>
+                    <option value="">No meal plan</option>
+                    {hotel.mealPlan.options.map((o) => <option key={o.key} value={o.key}>{o.name} · {inr(o.price)} per guest / day</option>)}
+                  </select>
+                  <a href="#meal-plan" className="mt-1.5 inline-block text-xs font-medium text-gold-700 hover:underline">See weekly meal menu</a>
+                </label>
+              )}
               <div>
                 <span className="lbl">Coupon code (optional)</span>
                 {coupon ? (
@@ -341,6 +370,7 @@ export default function Stay() {
                   <div className="space-y-2">
                     <div className="flex justify-between"><span>{inr(room.pricePerNight)} × {nights} {nights === 1 ? 'night' : 'nights'}</span><span>{inr(subtotal)}</span></div>
                     {discount > 0 && <div className="flex justify-between text-emerald-700"><span>Coupon {coupon.code}</span><span>− {inr(discount)}</span></div>}
+                    {mealOpt && <div className="flex justify-between text-ink/85"><span className="pr-3">{mealOpt.name}: {inr(mealOpt.price)} × {guestCount} {guestCount === 1 ? 'guest' : 'guests'} × {nights} {nights === 1 ? 'day' : 'days'}</span><span>{inr(mealTotal)}</span></div>}
                     {foodLines.map((l) => <div key={l._id} className="flex justify-between text-ink/85"><span className="pr-3">{l.name} × {l.qty}</span><span>{inr(l.total)}</span></div>)}
                     <div className="flex justify-between"><span>Taxes ({settings.taxPercent}%)</span><span>{inr(taxes)}</span></div>
                     <div className="flex justify-between border-t border-ink/10 pt-3 text-base font-semibold"><span>Total</span><span className="font-serif text-2xl">{inr(grandTotal)}</span></div>
@@ -348,6 +378,7 @@ export default function Stay() {
                   </div>
                 ) : (
                   <div className="space-y-2">
+                    {mealOpt && <div className="flex justify-between border-b border-ink/10 pb-2 font-medium"><span className="pr-3">{mealOpt.name} ({guestCount} × {nights} {nights === 1 ? 'day' : 'days'})</span><span>{inr(mealTotal)}</span></div>}
                     {foodLines.map((l) => <div key={l._id} className="flex justify-between text-ink/85"><span className="pr-3">{l.name} × {l.qty}</span><span>{inr(l.total)}</span></div>)}
                     {foodLines.length > 0 && <div className="flex justify-between border-t border-ink/10 pt-2 font-medium"><span>Food total (before tax)</span><span>{inr(foodTotal)}</span></div>}
                     <a href="#menu" className="flex items-center justify-center gap-2 pt-1 text-xs font-medium text-gold-700 hover:underline"><Utensils size={13} />{foodCount ? 'Change food order' : 'Add food from the menu'}</a>

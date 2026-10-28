@@ -18,7 +18,8 @@ const DIETS = [
 /**
  * Food menu. Prices and details are always visible, no login needed.
  *  - search box, Veg / Non-veg filter
- *  - big heading for every menu section, plus a sticky bar to jump between sections
+ *  - the section bar works like tabs: tapping a section (Breakfast, Snacks...) shows ONLY that section's dishes, the rest stay hidden.
+ *    Searching shows every matching dish (grouped by section) until the search box is cleared.
  *  - canOrder: show Add / quantity buttons (qty is a map { foodId: number }, onQty(id, n) updates it).
  *    canOrder=false gives a read-only menu.
  *  - stickyClass: where the sticky bar sticks (below the site header by default; use "top-0" inside a modal)
@@ -57,9 +58,15 @@ export default function FoodMenu({ items = [], qty = {}, onQty, canOrder = true,
     nonveg: items.filter((i) => !i.veg).length,
   }), [items]);
 
+  // Tabs: one section is shown at a time (the first one until the guest picks another). Searching shows all matches.
+  const searching = q.trim() !== '';
+  const current = sections.find((x) => x.name === activeCat)?.name || sections[0]?.name || '';
+  const shown = searching ? sections : sections.filter((x) => x.name === current);
+
   const jump = (name) => {
+    setQ('');
     setActiveCat(name);
-    sectionRefs.current[name]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(() => sectionRefs.current[name]?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
   };
 
   // Open the page already scrolled to one section (/cafe?cat=Breakfast)
@@ -119,7 +126,7 @@ export default function FoodMenu({ items = [], qty = {}, onQty, canOrder = true,
                 key={s.name}
                 type="button"
                 onClick={() => jump(s.name)}
-                className={`shrink-0 rounded-full border px-3.5 py-1 text-sm transition sm:px-4 sm:py-1.5 ${activeCat === s.name ? 'border-gold-500 bg-gold-500 text-white' : 'border-ink/15 bg-white/60 text-ink/85 hover:border-gold-500'}`}
+                className={`shrink-0 rounded-full border px-3.5 py-1 text-sm transition sm:px-4 sm:py-1.5 ${!searching && current === s.name ? 'border-gold-500 bg-gold-500 text-white' : 'border-ink/15 bg-white/60 text-ink/85 hover:border-gold-500'}`}
               >
                 {s.name}
               </button>
@@ -134,12 +141,15 @@ export default function FoodMenu({ items = [], qty = {}, onQty, canOrder = true,
           <button type="button" className="bt-line bt-sm mt-4" onClick={clear}>Clear search and filters</button>
         </div>
       ) : (
-        <div className="space-y-14">
-          {sections.map((s) => (
+        <div className="space-y-12">
+          {shown.map((s) => {
+            const added = s.list.reduce((t, f) => t + (qty[f._id] || 0), 0);
+            return (
             <section key={s.name} ref={(el) => { sectionRefs.current[s.name] = el; }} className="scroll-mt-48 sm:scroll-mt-56">
               <div className="mb-5 flex flex-wrap items-end gap-x-4 gap-y-1 border-b-2 border-gold-500/50 pb-3">
-                <h3 className="font-serif text-3xl font-semibold leading-none text-ink sm:text-4xl md:text-5xl">{s.name}</h3>
+                <h3 className="font-serif text-3xl font-semibold leading-none text-ink sm:text-4xl">{s.name}</h3>
                 <span className="mb-1 text-sm text-ink/60">{s.list.length} {s.list.length === 1 ? 'dish' : 'dishes'}</span>
+                {added > 0 && <span className="mb-1 rounded-full bg-gold-500 px-2.5 py-0.5 text-xs font-medium text-white">{added} added</span>}
               </div>
               <div className="grid gap-4 md:grid-cols-2">
                 {s.list.map((f) => {
@@ -171,7 +181,8 @@ export default function FoodMenu({ items = [], qty = {}, onQty, canOrder = true,
                 })}
               </div>
             </section>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>
