@@ -12,7 +12,7 @@ export default function BookingBar({ className = '' }) {
 
   const submit = (e) => {
     e.preventDefault();
-    nav(`/stay?checkIn=${f.checkIn}&checkOut=${f.checkOut}&guests=${f.guests}#book`);
+    nav(`/stay?checkIn=${f.checkIn}&checkOut=${f.checkOut}&guests=${f.guests}#rooms`);
   };
   const box = 'flex items-center gap-3 rounded-2xl px-4 py-3 transition hover:bg-white/50 md:px-5';
   const inp = 'w-full bg-transparent text-[1rem] font-medium text-ink focus:outline-none';
