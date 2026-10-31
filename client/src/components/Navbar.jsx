@@ -175,7 +175,7 @@ export default function Navbar() {
             ) : (
               <Link to="/login" className="whitespace-nowrap text-xs uppercase tracking-widest hover:text-gold-700">Log in</Link>
             )}
-            <Link to="/stay#book" className="bt-gold bt-sm">Book now</Link>
+            <Link to="/stay#rooms" className="bt-gold bt-sm">Book now</Link>
           </div>
 
           <button className="grid h-11 w-11 place-items-center lg:hidden" aria-label="Toggle menu" aria-expanded={open} onClick={() => setOpen(!open)}>
