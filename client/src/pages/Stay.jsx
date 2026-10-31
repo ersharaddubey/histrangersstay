@@ -64,7 +64,9 @@ export default function Stay() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rooms, roomId, avail]);
   useEffect(() => {
-    if (hash === '#book' && !loading) setTimeout(() => document.getElementById('book')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
+    if (loading) return;
+    const id = hash === '#rooms' ? 'rooms' : hash === '#book' ? 'book' : null;
+    if (id) setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 200);
   }, [hash, loading]);
 
   const room = rooms.find((r) => r._id === roomId);
