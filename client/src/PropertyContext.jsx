@@ -16,7 +16,14 @@ export function PropertyProvider({ children }) {
       try {
         const h = await api.get('/hotels');
         const hotel = h.data[0] || null;
-        const rooms = hotel ? (await api.get('/rooms', { params: { hotel: hotel._id } })).data : [];
+        // First try rooms for this hotel. If none found (e.g. after hotel re-create), fall back to all active rooms.
+        let rooms = [];
+        if (hotel) {
+          rooms = (await api.get('/rooms', { params: { hotel: hotel._id } })).data || [];
+        }
+        if (!rooms.length) {
+          rooms = (await api.get('/rooms')).data || [];
+        }
         if (alive) setState({ hotel, rooms, offers, loading: false, error: false });
       } catch {
         if (alive) setState((s) => ({ ...s, offers, loading: false, error: true }));
