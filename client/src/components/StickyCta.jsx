@@ -11,7 +11,7 @@ export default function StickyCta() {
     <div className="fixed inset-x-0 bottom-0 z-40 flex border-t border-white/20 bg-pine/85 pb-[env(safe-area-inset-bottom)] text-white backdrop-blur-xl md:hidden">
       {s.phone && <a href={`tel:${s.phone}`} className={cell}><Phone size={18} />Call</a>}
       {s.whatsapp && <a href={waUrl(s.whatsapp)} target="_blank" rel="noreferrer" className={cell}><MessageCircle size={18} />WhatsApp</a>}
-      <Link to="/stay#book" className={`${cell} bg-gold-500`}><CalendarCheck size={18} />Book now</Link>
+      <Link to="/stay#rooms" className={`${cell} bg-gold-500`}><CalendarCheck size={18} />Book now</Link>
     </div>
   );
 }
