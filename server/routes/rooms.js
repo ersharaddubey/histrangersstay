@@ -7,7 +7,9 @@ const router = crud(Room, {
   populate: 'hotel',
   sort: { pricePerNight: 1 },
   publicFilter: () => ({ active: true }),
-  publicQuery: (q) => (q.hotel ? { hotel: q.hotel } : {}),
+  // If hotel filter is given use it, otherwise return all active rooms.
+  // Also allow rooms whose hotel field is null/missing (after accidental hotel delete).
+  publicQuery: (q) => (q.hotel ? { $or: [{ hotel: q.hotel }, { hotel: null }] } : {}),
 });
 
 // Public: how many rooms of each type are still free for the chosen dates.
@@ -19,7 +21,12 @@ router.get('/availability', asyncH(async (req, res) => {
   const co = new Date(req.query.checkOut);
   if (isNaN(ci) || isNaN(co) || co <= ci) return res.status(400).json({ message: 'Please choose valid dates' });
 
-  const rooms = await Room.find({ active: true, ...(req.query.hotel ? { hotel: req.query.hotel } : {}) }).select('totalRooms');
+  const rooms = await Room.find({
+    active: true,
+    ...(req.query.hotel
+      ? { $or: [{ hotel: req.query.hotel }, { hotel: null }] }
+      : {}),
+  }).select('totalRooms');
   const taken = await Booking.aggregate([
     { $match: { room: { $in: rooms.map((r) => r._id) }, status: { $in: ['pending', 'confirmed'] }, checkIn: { $lt: co }, checkOut: { $gt: ci } } },
     { $group: { _id: '$room', n: { $sum: 1 } } },
