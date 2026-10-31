@@ -232,9 +232,9 @@ export default function Stay() {
             )}
           </Reveal>
 
-          <div>
-            <Reveal><p className="eyebrow">Rooms</p><h2 className="mb-8 mt-3 text-4xl md:text-5xl">Choose your room</h2></Reveal>
-            {rooms.length > 0 && (
+        <div id="rooms" className="scroll-mt-28">
+        <Reveal><p className="eyebrow">Rooms</p><h2 className="mb-8 mt-3 text-4xl md:text-5xl">Choose your room</h2></Reveal>
+          {rooms.length > 0 && (
               <div className="mb-7 grid grid-cols-2 items-end gap-x-4 gap-y-3 rounded-2xl bg-gold-50 px-4 py-4 text-sm sm:flex sm:flex-wrap sm:gap-x-5 sm:px-5">
                 <label><span className="lbl">Check-in</span><input className="inp !py-2" type="date" min={isoDay(0)} value={checkIn} onChange={(e) => { const v = e.target.value; setCheckIn(v); if (checkOut <= v) setCheckOut(nextDay(v)); }} /></label>
                 <label><span className="lbl">Check-out</span><input className="inp !py-2" type="date" min={checkIn} value={checkOut} onChange={(e) => setCheckOut(e.target.value)} /></label>
