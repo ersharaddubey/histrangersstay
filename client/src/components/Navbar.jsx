@@ -203,7 +203,7 @@ export default function Navbar() {
           </div>
 
           <div className="mt-6 grid gap-3">
-            <Link to="/stay#book" className="bt-gold">Book your stay</Link>
+            <Link to="/stay#rooms" className="bt-gold">Book your stay</Link>
             {s.whatsapp && <a href={waUrl(s.whatsapp)} target="_blank" rel="noreferrer" className="bt-ghost">WhatsApp us</a>}
             {user ? <button className="bt-ghost" onClick={logout}>Log out ({user.name?.split(' ')[0]})</button> : <Link to="/login" className="bt-ghost">Log in</Link>}
           </div>
