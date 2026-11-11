@@ -36,6 +36,7 @@ const QUICK = [
   ['/checkin', 'Web check-in'],
   ['/leadership', 'Leadership'],
   ['/volunteer', 'Volunteer'],
+  ['/careers', 'Careers'],
 ];
 
 function DesktopDropdown({ item, solid, pathname }) {

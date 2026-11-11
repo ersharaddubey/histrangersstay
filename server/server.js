@@ -146,6 +146,8 @@ app.use('/api/team', require('./routes/team'));
 app.use('/api/checkin', require('./routes/checkin'));
 app.use('/api/cafe', require('./routes/cafe'));
 app.use('/api/volunteers', require('./routes/volunteers'));
+app.use('/api/jobs', require('./routes/jobs'));
+app.use('/api/job-applications', require('./routes/jobApplications'));
 app.use('/api/billing', require('./routes/billing'));
 
 // Root endpoint.

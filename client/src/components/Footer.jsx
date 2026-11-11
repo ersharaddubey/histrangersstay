@@ -34,6 +34,7 @@ const GROUPS = [
     ['/about', 'Our story'],
     ['/leadership', 'Leadership'],
     ['/volunteer', 'Volunteer and collaborate'],
+    ['/careers', 'Careers'],
     ['/faq', 'FAQ and house rules'],
     ['/contact', 'Contact and locations'],
   ]],

@@ -15,6 +15,7 @@ const links = [
   ['/admin/billing', 'Billing'],
   ['/admin/checkins', 'Web check-ins'],
   ['/admin/volunteers', 'Collab requests'],
+  ['/admin/careers', 'Careers'],
   ['/admin/locations', 'Locations'],
   ['/admin/team', 'Leadership'],
   ['/admin/gallery', 'Gallery'],

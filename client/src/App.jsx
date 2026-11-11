@@ -31,6 +31,7 @@ import CafeBill from './pages/CafeBill';
 import CheckIn from './pages/CheckIn';
 import Leadership from './pages/Leadership';
 import Volunteer from './pages/Volunteer';
+import Careers from './pages/Careers';
 
 // The admin panel (and its own stylesheet) only loads when /admin is opened
 const AdminLogin = lazy(() => import('./admin/AdminLogin'));
@@ -49,6 +50,7 @@ const CafeQrAdmin = lazy(() => import('./admin/CafeQrAdmin'));
 const BillingAdmin = lazy(() => import('./admin/BillingAdmin'));
 const CheckInsAdmin = lazy(() => import('./admin/CheckInsAdmin'));
 const VolunteersAdmin = lazy(() => import('./admin/VolunteersAdmin'));
+const CareersAdmin = lazy(() => import('./admin/CareersAdmin'));
 const LocationsAdmin = lazy(() => import('./admin/LocationsAdmin'));
 const TeamAdmin = lazy(() => import('./admin/TeamAdmin'));
 
@@ -124,6 +126,7 @@ export default function App() {
             <Route path="/locations" element={<Navigate to="/contact#locations" replace />} />
             <Route path="/leadership" element={<Leadership />} />
             <Route path="/volunteer" element={<Volunteer />} />
+            <Route path="/careers" element={<Careers />} />
             {/* Old multi-hotel links now point to the single property */}
             <Route path="/hotels" element={<Navigate to="/stay" replace />} />
             <Route path="/hotels/:slug" element={<Navigate to="/stay" replace />} />
@@ -148,6 +151,7 @@ export default function App() {
             <Route path="billing" element={<BillingAdmin />} />
             <Route path="checkins" element={<CheckInsAdmin />} />
             <Route path="volunteers" element={<VolunteersAdmin />} />
+            <Route path="careers" element={<CareersAdmin />} />
             <Route path="locations" element={<LocationsAdmin />} />
             <Route path="team" element={<TeamAdmin />} />
             <Route path="gallery" element={<GalleryAdmin />} />
