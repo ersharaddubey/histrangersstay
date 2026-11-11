@@ -702,3 +702,12 @@ input:focus, select:focus, textarea:focus { outline: none; background: rgba(255,
 .btn--gold, .btn--dark, .btn--line { position: relative; overflow: hidden; }
 .btn--gold::after, .btn--dark::after, .btn--line::after { content: ''; position: absolute; inset: 0 0 50% 0; background: linear-gradient(180deg, rgba(255,255,255,.35), transparent); pointer-events: none; border-radius: inherit; }
 input, select, textarea { box-shadow: inset 0 2px 6px rgba(60,42,15,.07), inset 0 1px 0 rgba(255,255,255,.7); }
+
+/* Sidebar fix: with many menu items the list was taller than the screen, so the lower links spilled
+   outside the dark panel (white text on a light page). The panel now scrolls inside itself. */
+.admin__side { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.28) transparent; }
+.admin__side .brand, .admin__side nav { flex-shrink: 0; }
+.admin__side nav a { padding: .6rem .9rem; }
+.admin__side-foot { flex-shrink: 0; padding-top: 1.2rem; padding-bottom: .4rem; }
+.admin__side::-webkit-scrollbar { width: 6px; }
+.admin__side::-webkit-scrollbar-thumb { background: rgba(255,255,255,.28); border-radius: 6px; }
